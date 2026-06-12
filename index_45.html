@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Meeting Cost Calculator — The Messy Drawer</title>
+<meta name="description" content="Every meeting has a wage bill. Most organisations never calculate it. Here's yours — before you've made a single decision.">
+<meta property="og:title" content="The Meeting Cost Calculator — The Messy Drawer">
+<meta property="og:description" content="A meeting is not progress. Run the number.">
+<style>
+:root {
+  --warm-white:  #FAF7F2;
+  --paper:       #FFFFFF;
+  --charcoal:    #2E2E2B;
+  --blue:        #3F6F8F;
+  --blue-lt:     #5284A2;
+  --blue-dk:     #2E5470;
+  --sage:        #7C8F7A;
+  --sage-lt:     #96A894;
+  --yellow:      #E9C46A;
+  --grey:        #D8D6D0;
+  --grey-lt:     #EBEBEA;
+  --grey-md:     #9E9C96;
+  --font-d:      Georgia, 'Times New Roman', serif;
+  --font-b:      Arial, Helvetica, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-b); background: var(--warm-white); color: var(--charcoal); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+
+/* ── HEADER ── */
+header {
+  background: var(--charcoal); padding: 13px 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+  border-bottom: 2px solid var(--blue-dk);
+}
+.logo-wrap { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+.logo-icon {
+  width: 32px; height: 32px; flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  padding: 6px 7px; background: var(--blue-dk); border-radius: 5px;
+}
+.logo-icon span { display: block; border-radius: 2px; }
+.logo-icon .li1 { width: 15px; height: 2.5px; background: #fff; margin-bottom: 3px; }
+.logo-icon .li2 { width: 11px; height: 2px; background: var(--yellow); margin-bottom: 3px; }
+.logo-icon .li3 { width: 15px; height: 1.5px; background-image: repeating-linear-gradient(to right,rgba(255,255,255,0.55) 0 3px,transparent 3px 5px); }
+.logo-pull { width: 9px; height: 4px; border: 1.5px solid rgba(255,255,255,0.5); border-radius: 2px; margin: 4px auto 0; }
+.logo-text { font-family: var(--font-d); font-size: 15px; color: #fff; font-weight: 700; }
+.logo-text span { color: var(--blue-lt); }
+.header-badge {
+  font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--yellow); font-weight: 700;
+  border: 1px solid rgba(233,196,106,0.35); padding: 4px 10px; border-radius: 3px;
+}
+
+/* ── DRAWER ITEM BAR ── */
+.drawer-label-bar {
+  background: var(--blue-dk); padding: 9px 28px;
+  display: flex; align-items: center; gap: 14px;
+}
+.drawer-item-num { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: var(--yellow); text-transform: uppercase; }
+.drawer-item-cat {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--sage-lt); text-transform: uppercase;
+  border: 1px solid rgba(150,168,148,0.45); padding: 2px 8px; border-radius: 2px;
+}
+.drawer-item-name { font-family: var(--font-d); font-size: 13px; color: rgba(255,255,255,0.7); font-style: italic; }
+
+/* ── HERO ── */
+.hero { background: var(--blue-dk); padding: 52px 28px 44px; text-align: center; }
+.hero-eyebrow { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--yellow); margin-bottom: 14px; font-weight: 700; }
+.hero h1 { font-family: var(--font-d); font-size: clamp(32px,6vw,56px); line-height: 1.05; color: #fff; margin-bottom: 16px; }
+.hero h1 em { color: var(--blue-lt); font-style: normal; }
+.hero-sub { font-size: 16px; color: rgba(255,255,255,0.72); max-width: 500px; margin: 0 auto 26px; line-height: 1.65; }
+.hero-quote {
+  display: inline-block; max-width: 580px; text-align: left;
+  background: rgba(63,111,143,0.2); border-left: 3px solid var(--blue-lt);
+  padding: 16px 22px; font-size: 15px; color: rgba(255,255,255,0.82);
+  font-style: italic; line-height: 1.7; border-radius: 0 4px 4px 0; font-family: var(--font-d);
+}
+
+/* ── SECTION TABS ── */
+.section-tab {
+  display: inline-block; background: var(--blue); color: #fff;
+  font-size: 9px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 4px 12px; border-radius: 3px 3px 0 0; font-family: var(--font-b);
+  margin-bottom: -1px; position: relative; z-index: 1;
+}
+.section-tab.soft    { background: var(--sage); }
+.section-tab.neutral { background: var(--grey-md); }
+.section-tab.decide  { background: var(--blue-dk); }
+
+/* ── INPUT CARDS ── */
+.calc-wrap { max-width: 740px; margin: 0 auto; padding: 36px 24px 0; }
+.card-outer { margin-bottom: 20px; }
+.card {
+  background: var(--paper); border-radius: 0 6px 6px 6px;
+  padding: 26px 26px 24px; border: 1px solid var(--grey);
+  border-top: 3px solid var(--blue);
+  box-shadow: 0 1px 4px rgba(46,46,43,0.07);
+}
+.card.soft    { border-top-color: var(--sage); }
+.card.neutral { border-top-color: var(--grey-md); }
+.card.decide  { border-top-color: var(--blue-dk); }
+.card-desc { font-size: 14px; color: var(--grey-md); margin-bottom: 22px; line-height: 1.6; }
+.field { margin-bottom: 20px; }
+.field:last-child { margin-bottom: 0; }
+label { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue-dk); margin-bottom: 8px; }
+label .lsub { font-weight: normal; text-transform: none; letter-spacing: 0; color: var(--grey-md); }
+input[type="number"] {
+  width: 100%; padding: 11px 14px; border: 1.5px solid var(--grey); border-radius: 4px;
+  font-family: var(--font-b); font-size: 18px; color: var(--charcoal); background: var(--warm-white);
+  transition: border-color 0.18s, background 0.18s; appearance: textfield; -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+input[type="number"]:focus { outline: none; border-color: var(--blue); background: var(--paper); }
+input[type="number"]::placeholder { color: #bbb; }
+
+.presets { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.pre {
+  padding: 6px 14px; border: 1.5px solid var(--grey); border-radius: 20px;
+  background: var(--warm-white); color: var(--charcoal); font-size: 13px;
+  font-family: var(--font-b); cursor: pointer; transition: all 0.14s; line-height: 1;
+}
+.pre:hover { border-color: var(--blue); color: var(--blue); background: var(--paper); }
+.pre.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+.rate-hint { font-size: 13px; color: var(--grey-md); margin-top: 7px; min-height: 20px; }
+.rate-hint strong { color: var(--blue); }
+
+.hours-big { font-family: var(--font-d); font-size: 38px; color: var(--blue-dk); line-height: 1; margin: 4px 0 10px; font-weight: 700; }
+.hours-big span { font-family: var(--font-b); font-size: 18px; color: var(--grey-md); }
+input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; height: 5px; }
+.range-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--grey-md); margin-top: 5px; }
+.per-hour-pill {
+  display: none; margin-top: 14px;
+  background: rgba(63,111,143,0.07); border: 1px solid rgba(63,111,143,0.2);
+  border-radius: 4px; padding: 10px 14px; font-size: 13px; color: var(--blue);
+}
+.per-hour-pill strong { font-size: 15px; color: var(--charcoal); }
+
+.sesh-row { display: flex; border: 1.5px solid var(--grey); border-radius: 4px; overflow: hidden; }
+.sesh-btn {
+  flex: 1; padding: 11px 10px; border: none; border-right: 1.5px solid var(--grey);
+  background: var(--warm-white); color: var(--charcoal); font-size: 14px;
+  font-family: var(--font-b); cursor: pointer; transition: all 0.14s; text-align: center;
+}
+.sesh-btn:last-child { border-right: none; }
+.sesh-btn:hover { background: var(--grey-lt); }
+.sesh-btn.on { background: var(--blue); color: #fff; }
+
+/* ── LEDGER ── */
+.ledger-section { background: var(--charcoal); padding: 44px 24px 52px; margin-top: 24px; }
+.ledger-wrap { max-width: 740px; margin: 0 auto; }
+.ledger-eyebrow { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--yellow); margin-bottom: 3px; font-weight: 700; }
+.ledger-subtitle { font-size: 13px; color: var(--grey-md); margin-bottom: 26px; }
+.ledger-box { background: #252523; border-radius: 6px; overflow: hidden; border: 1px solid rgba(63,111,143,0.25); }
+.ledger-empty { padding: 52px 24px; text-align: center; }
+.ledger-empty-icon {
+  width: 40px; height: 40px; margin: 0 auto 14px;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  padding: 7px 8px; background: rgba(63,111,143,0.15); border-radius: 6px; opacity: 0.7;
+}
+.ledger-empty-icon span { display: block; border-radius: 2px; }
+.ledger-empty-icon .li1 { width: 18px; height: 2.5px; background: rgba(255,255,255,0.6); margin-bottom: 4px; }
+.ledger-empty-icon .li2 { width: 13px; height: 2px; background: var(--yellow); margin-bottom: 4px; opacity: 0.7; }
+.ledger-empty-icon .li3 { width: 18px; height: 1.5px; background: rgba(255,255,255,0.25); }
+.ledger-empty-text { font-size: 15px; color: var(--grey-md); max-width: 280px; margin: 0 auto; line-height: 1.6; }
+.ledger-content { display: none; }
+
+.l-head { background: rgba(0,0,0,0.25); padding: 13px 22px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(63,111,143,0.2); }
+.l-head-title { font-size: 10px; letter-spacing: 0.12em; color: var(--blue-lt); font-weight: 700; text-transform: uppercase; }
+.l-head-date { font-size: 12px; color: var(--grey-md); }
+.l-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 13px 22px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.l-label { font-size: 13px; color: rgba(255,255,255,0.65); flex: 1; }
+.l-label small { display: block; font-size: 11px; color: var(--grey-md); margin-top: 2px; }
+.l-val { font-family: var(--font-d); font-size: 15px; font-weight: bold; color: #fff; text-align: right; flex-shrink: 0; }
+.l-divider { height: 1px; background: rgba(63,111,143,0.3); margin: 0 22px; }
+.l-total { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; background: rgba(63,111,143,0.15); }
+.l-total-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue-lt); font-weight: 700; }
+.l-total-val { font-family: var(--font-d); font-size: 30px; color: var(--blue-lt); font-weight: bold; }
+.l-vs { display: none; padding: 12px 22px; background: rgba(0,0,0,0.2); border-top: 1px solid rgba(255,255,255,0.05); justify-content: space-between; align-items: center; }
+.l-vs-label { font-size: 13px; color: rgba(255,255,255,0.6); }
+.l-vs-val { font-family: var(--font-d); font-size: 16px; color: #fff; font-weight: bold; }
+.l-ratio { display: none; padding: 22px 22px; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); }
+.l-ratio-eyebrow { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey-md); margin-bottom: 6px; font-weight: 700; }
+.l-ratio-number { font-family: var(--font-d); font-size: 52px; font-weight: bold; color: var(--blue-lt); line-height: 1; }
+.l-ratio-sub { font-size: 14px; color: rgba(255,255,255,0.45); margin-top: 6px; }
+.l-waiting { display: none; padding: 16px 22px; border-top: 1px solid rgba(255,255,255,0.05); }
+.l-waiting-eyebrow { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey-md); margin-bottom: 6px; font-weight: 700; }
+.l-waiting-text { font-size: 15px; color: rgba(255,255,255,0.68); line-height: 1.55; }
+.l-waiting-text strong { color: #fff; }
+.l-waiting-comment { font-size: 13px; color: var(--grey-md); margin-top: 4px; display: block; }
+
+.l-coaching { display: none; border-top: 2px solid rgba(124,143,122,0.25); }
+.l-coach-head { background: rgba(124,143,122,0.1); padding: 13px 22px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px; }
+.l-coach-head-title { font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--sage-lt); font-weight: 700; }
+.l-coach-head-q { font-size: 12px; color: var(--grey-md); font-style: italic; font-family: var(--font-d); }
+.l-coach-total { display: flex; justify-content: space-between; align-items: center; padding: 14px 22px; background: rgba(124,143,122,0.1); }
+.l-coach-total-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sage-lt); font-weight: 700; }
+.l-coach-total-val { font-family: var(--font-d); font-size: 26px; color: var(--sage-lt); font-weight: bold; }
+.l-roi { padding: 20px 22px; text-align: center; border-top: 1px solid rgba(124,143,122,0.15); }
+.l-roi-eyebrow { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey-md); margin-bottom: 6px; font-weight: 700; }
+.l-roi-number { font-family: var(--font-d); font-size: 44px; font-weight: bold; color: var(--sage-lt); line-height: 1; }
+.l-roi-pct { display: inline-block; margin-top: 8px; padding: 4px 14px; border-radius: 20px; background: rgba(124,143,122,0.15); font-size: 13px; color: var(--sage-lt); }
+.l-roi-q { display: block; font-family: var(--font-d); font-size: 15px; color: var(--yellow); margin-top: 10px; font-style: italic; }
+.l-recurrence { display: none; padding: 14px 22px; border-top: 1px solid rgba(124,143,122,0.12); }
+.l-recur-eyebrow { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey-md); margin-bottom: 10px; font-weight: 700; }
+.recur-row { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; }
+.recur-row:last-child { border-bottom: none; padding-top: 12px; }
+.recur-label { color: var(--grey-md); }
+.recur-val { font-family: var(--font-d); font-weight: bold; color: var(--sage-lt); }
+.recur-val.yellow { color: var(--yellow); font-size: 18px; }
+.l-reset { padding: 14px 22px; border-top: 1px solid rgba(255,255,255,0.05); }
+.btn-reset { background: transparent; border: 1px solid rgba(255,255,255,0.18); border-radius: 20px; padding: 8px 20px; font-size: 13px; font-family: var(--font-b); color: var(--grey-md); cursor: pointer; transition: all 0.15s; }
+.btn-reset:hover { border-color: var(--blue-lt); color: var(--blue-lt); }
+
+/* ── VERDICT ── */
+.verdict-wrap { max-width: 740px; margin: 0 auto; padding: 28px 24px 0; }
+.verdict-card { display: none; border-radius: 6px; padding: 26px 26px 24px; margin-bottom: 0; border-left: 5px solid transparent; }
+.verdict-card.v-green { background: #EDF3EC; border-left-color: var(--sage); }
+.verdict-card.v-amber { background: #FDF6E3; border-left-color: var(--yellow); }
+.verdict-card.v-red   { background: #FAEAE8; border-left-color: #C0503A; }
+.verdict-card.v-dark  { background: #EEE8F2; border-left-color: #7060A0; }
+.v-eyebrow { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px; font-weight: 700; }
+.v-green .v-eyebrow { color: var(--sage); }
+.v-amber .v-eyebrow { color: #A07820; }
+.v-red   .v-eyebrow { color: #C0503A; }
+.v-dark  .v-eyebrow { color: #7060A0; }
+.v-headline { font-family: var(--font-d); font-size: clamp(18px,3.2vw,24px); line-height: 1.2; margin-bottom: 10px; font-weight: 700; }
+.v-green .v-headline { color: #2A4A28; }
+.v-amber .v-headline { color: #4A3808; }
+.v-red   .v-headline { color: #7A2818; }
+.v-dark  .v-headline { color: #3A2A60; }
+.v-body { font-size: 15px; line-height: 1.65; }
+.v-green .v-body { color: #3A5A38; }
+.v-amber .v-body { color: #5A4010; }
+.v-red   .v-body { color: #6A2818; }
+.v-dark  .v-body { color: #4A3870; }
+
+/* ── NEXT ACTION ── */
+.next-action-wrap { max-width: 740px; margin: 0 auto; padding: 16px 24px 0; display: none; }
+.next-action-box { background: var(--paper); border-radius: 6px; border: 1px solid var(--grey); border-left: 5px solid var(--sage); padding: 20px 22px; }
+.na-label { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sage); margin-bottom: 8px; }
+.na-text { font-family: var(--font-d); font-size: 16px; color: var(--charcoal); line-height: 1.55; font-style: italic; }
+
+/* ── RESULT CARD ── */
+.result-section { display: none; max-width: 740px; margin: 0 auto; padding: 20px 24px 8px; }
+.result-card { background: var(--charcoal); border-radius: 6px; overflow: hidden; border: 1px solid rgba(63,111,143,0.3); }
+.result-card-inner { padding: 28px 28px 24px; }
+
+.result-drawer-tag { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.result-drawer-num { font-size: 9px; font-weight: 700; letter-spacing: 0.16em; color: var(--yellow); text-transform: uppercase; }
+.result-drawer-cat { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: var(--sage-lt); text-transform: uppercase; border: 1px solid rgba(150,168,148,0.4); padding: 2px 7px; border-radius: 2px; }
+.result-tool-name { font-family: var(--font-d); font-size: 11px; color: rgba(255,255,255,0.45); font-style: italic; }
+
+.result-status { display: inline-block; margin-bottom: 18px; padding: 5px 14px; border-radius: 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+.result-status.s-green { background: rgba(124,143,122,0.25); color: var(--sage-lt); border: 1px solid rgba(124,143,122,0.4); }
+.result-status.s-amber { background: rgba(233,196,106,0.18); color: var(--yellow);    border: 1px solid rgba(233,196,106,0.35); }
+.result-status.s-red   { background: rgba(192,80,58,0.22);   color: #E07060;          border: 1px solid rgba(192,80,58,0.38); }
+.result-status.s-dark  { background: rgba(112,96,160,0.22);  color: #A898D8;          border: 1px solid rgba(112,96,160,0.38); }
+
+.result-numbers { display: flex; gap: 0; margin-bottom: 22px; }
+.result-stat { flex: 1; padding-right: 20px; border-right: 1px solid rgba(255,255,255,0.08); margin-right: 20px; }
+.result-stat:last-child { border-right: none; margin-right: 0; padding-right: 0; }
+.result-stat-val { font-family: var(--font-d); font-size: clamp(18px,3.5vw,26px); font-weight: bold; color: var(--blue-lt); line-height: 1; }
+.result-stat-val.neutral { color: rgba(255,255,255,0.85); }
+.result-stat-label { font-size: 11px; color: var(--grey-md); margin-top: 4px; }
+
+.result-diagnosis { padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.08); margin-bottom: 16px; }
+.result-diag-eyebrow { font-size: 9px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--grey-md); margin-bottom: 6px; }
+.result-diag-text { font-family: var(--font-d); font-size: 17px; color: #fff; line-height: 1.45; font-weight: 700; }
+.result-diag-body { font-size: 14px; color: rgba(255,255,255,0.6); line-height: 1.6; margin-top: 6px; }
+
+.result-action { background: rgba(124,143,122,0.15); border-radius: 4px; border-left: 3px solid var(--sage-lt); padding: 14px 16px; }
+.result-action-label { font-size: 9px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sage-lt); margin-bottom: 6px; }
+.result-action-text { font-size: 14px; color: rgba(255,255,255,0.82); line-height: 1.55; }
+
+.result-footer { background: rgba(0,0,0,0.25); padding: 12px 28px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(63,111,143,0.18); }
+.result-footer-brand { display: flex; align-items: center; gap: 8px; }
+.result-footer-icon { width: 20px; height: 20px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 3px 4px; background: var(--blue-dk); border-radius: 3px; flex-shrink: 0; }
+.result-footer-icon span { display: block; border-radius: 1px; }
+.result-footer-icon .fi1 { width: 10px; height: 1.5px; background: #fff; margin-bottom: 2px; }
+.result-footer-icon .fi2 { width: 7px; height: 1.5px; background: var(--yellow); margin-bottom: 2px; opacity: 0.8; }
+.result-footer-icon .fi3 { width: 10px; height: 1px; background: rgba(255,255,255,0.35); }
+.result-footer-text { font-family: var(--font-d); font-size: 12px; color: var(--grey-md); }
+.result-footer-text strong { color: var(--blue-lt); font-style: normal; }
+.result-footer-url { font-size: 11px; color: rgba(158,156,150,0.55); }
+
+.result-actions { padding: 14px 0 0; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.btn-copy { padding: 11px 24px; background: var(--blue); color: #fff; border: none; border-radius: 4px; font-size: 14px; font-family: var(--font-b); font-weight: 700; cursor: pointer; transition: all 0.15s; }
+.btn-copy:hover { background: var(--blue-lt); }
+.btn-copy.copied { background: var(--sage); }
+.result-hint { font-size: 12px; color: var(--grey-md); font-style: italic; }
+
+/* ── FOOTER ── */
+footer { background: var(--charcoal); padding: 26px 24px; text-align: center; border-top: 1px solid rgba(63,111,143,0.25); }
+.footer-inner { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 5px; }
+.footer-icon { width: 24px; height: 24px; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 4px 5px; background: var(--blue-dk); border-radius: 4px; }
+.footer-icon span { display: block; border-radius: 1px; }
+.footer-icon .fi1 { width: 12px; height: 2px; background: #fff; margin-bottom: 3px; }
+.footer-icon .fi2 { width: 9px; height: 1.5px; background: var(--yellow); margin-bottom: 3px; opacity: 0.85; }
+.footer-icon .fi3 { width: 12px; height: 1px; background: rgba(255,255,255,0.35); }
+.footer-brand { font-family: var(--font-d); font-size: 15px; color: #fff; font-weight: 700; }
+.footer-brand span { color: var(--blue-lt); }
+.footer-tag { font-size: 12px; color: var(--grey-md); margin-top: 2px; }
+
+@media (max-width:580px) {
+  .card { padding: 20px 18px; }
+  .l-row, .l-total, .l-vs, .l-coach-total { padding: 12px 16px; }
+  .l-head, .l-coach-head { padding: 11px 16px; }
+  .l-ratio, .l-waiting, .l-roi, .l-recurrence, .l-reset { padding: 14px 16px; }
+  .verdict-card { padding: 22px 18px; }
+  .result-card-inner { padding: 20px 18px; }
+  .result-footer { padding: 12px 18px; }
+  .result-numbers { flex-direction: column; gap: 14px; }
+  .result-stat { border-right: none; margin-right: 0; padding-right: 0; border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 14px; }
+  .result-stat:last-child { border-bottom: none; padding-bottom: 0; }
+  .drawer-label-bar { padding: 8px 18px; gap: 10px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo-wrap" href="/" aria-label="The Messy Drawer home">
+    <div class="logo-icon" aria-hidden="true">
+      <span class="li1"></span><span class="li2"></span><span class="li3"></span>
+      <div class="logo-pull"></div>
+    </div>
+    <div class="logo-text">The Messy <span>Drawer</span></div>
+  </a>
+  <div class="header-badge">Drawer Item 001</div>
+</header>
+
+<div class="drawer-label-bar">
+  <span class="drawer-item-num">Drawer Item 001</span>
+  <span class="drawer-item-cat">Decide</span>
+  <span class="drawer-item-name">The Meeting Cost Calculator</span>
+</div>
+
+<section class="hero">
+  <div class="hero-eyebrow">Opportunity Cost Calculator</div>
+  <h1>The Meeting<br><em>Cost Calculator</em></h1>
+  <p class="hero-sub">A meeting is not progress. Most organisations never calculate what the room is actually costing them. Here is yours.</p>
+  <div class="hero-quote">
+    "The problem is not whether you can afford to spend the $800.<br>
+    It is that there is $5,000 in wages in the room debating it<br>
+    while a customer sits waiting to get on with their life."
+  </div>
+</section>
+
+<div class="calc-wrap">
+
+  <div class="card-outer">
+    <div class="section-tab">The Room</div>
+    <div class="card">
+      <p class="card-desc">Count everyone involved across every meeting, call, and email thread on this decision.</p>
+      <div class="field">
+        <label>Number of people involved</label>
+        <input type="number" id="people" min="1" max="100" placeholder="e.g. 4">
+      </div>
+      <div class="field">
+        <label>Average annual salary (AUD)</label>
+        <div class="presets">
+          <button class="pre" data-s="70000">$70k</button>
+          <button class="pre" data-s="100000">$100k</button>
+          <button class="pre" data-s="130000">$130k</button>
+          <button class="pre" data-s="160000">$160k</button>
+          <button class="pre" data-s="200000">$200k</button>
+        </div>
+        <input type="number" id="salary" min="30000" max="600000" placeholder="or type a custom salary">
+        <div class="rate-hint" id="rate-hint"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-outer">
+    <div class="section-tab">The Discussion</div>
+    <div class="card">
+      <p class="card-desc">Total hours spent on this so far. Meetings, prep time, email threads, Slack back-and-forth — all of it.</p>
+      <div class="field">
+        <div class="hours-big" id="hours-display">1 <span>hour</span></div>
+        <input type="range" id="hours" min="0.5" max="40" step="0.5" value="1">
+        <div class="range-labels"><span>30 min</span><span>1 day</span><span>5 days</span></div>
+        <div class="per-hour-pill" id="per-hour-pill">This conversation is running at <strong id="per-hour-val"></strong> per hour.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-outer">
+    <div class="section-tab decide">The Decision</div>
+    <div class="card decide">
+      <p class="card-desc">What is the dollar value of what you are actually deciding? The spend, the saving, the contract — whatever is on the table.</p>
+      <div class="field">
+        <label>Decision value (AUD)</label>
+        <input type="number" id="decision" min="0" max="10000000" placeholder="e.g. 800">
+      </div>
+    </div>
+  </div>
+
+  <div class="card-outer">
+    <div class="section-tab soft">The Customer <span style="font-weight:400;letter-spacing:0;text-transform:none;font-size:9px;">(optional)</span></div>
+    <div class="card soft">
+      <p class="card-desc">While you are talking, they are deciding whether to stay.</p>
+      <div class="field">
+        <label>Days they have been waiting</label>
+        <input type="number" id="waiting" min="0" max="365" placeholder="e.g. 5">
+      </div>
+      <div class="field">
+        <label>Estimated lifetime value per customer (AUD) <span class="lsub">(optional)</span></label>
+        <input type="number" id="ltv" min="0" max="1000000" placeholder="e.g. 700">
+      </div>
+      <div class="field">
+        <label>People they have told <span class="lsub">(optional)</span></label>
+        <input type="number" id="told" min="0" max="100" placeholder="e.g. 3">
+      </div>
+    </div>
+  </div>
+
+  <div class="card-outer">
+    <div class="section-tab neutral">Coaching Alternative <span style="font-weight:400;letter-spacing:0;text-transform:none;font-size:9px;">(optional)</span></div>
+    <div class="card neutral">
+      <p class="card-desc">One targeted session with the person generating the problem. Get to the root cause. Stop the meeting from recurring.</p>
+      <div class="field">
+        <label>People in the coaching session</label>
+        <input type="number" id="coach-people" min="1" max="10" placeholder="e.g. 1">
+      </div>
+      <div class="field">
+        <label>Session length</label>
+        <div class="sesh-row">
+          <button class="sesh-btn" data-h="0.5">30 min</button>
+          <button class="sesh-btn on" data-h="1">60 min</button>
+          <button class="sesh-btn" data-h="1.5">90 min</button>
+          <button class="sesh-btn" data-h="2">2 hrs</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>How often does this problem recur? <span class="lsub">(times per month — optional)</span></label>
+        <input type="number" id="recur" min="0" max="50" placeholder="e.g. 2">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="ledger-section">
+  <div class="ledger-wrap">
+    <div class="ledger-eyebrow">Opportunity Cost Statement</div>
+    <div class="ledger-subtitle">Real numbers. No estimates. Just the maths.</div>
+    <div class="ledger-box">
+      <div class="ledger-empty" id="l-empty">
+        <div class="ledger-empty-icon" aria-hidden="true">
+          <span class="li1"></span><span class="li2"></span><span class="li3"></span>
+        </div>
+        <div class="ledger-empty-text">Fill in the details above and the numbers appear here.</div>
+      </div>
+      <div class="ledger-content" id="l-content">
+        <div class="l-head">
+          <div class="l-head-title">Conversation Cost Statement &middot; AUD</div>
+          <div class="l-head-date" id="l-date"></div>
+        </div>
+        <div class="l-row">
+          <div class="l-label">People in the conversation<small>All meetings, calls, and back-and-forth</small></div>
+          <div class="l-val" id="lv-people">—</div>
+        </div>
+        <div class="l-row">
+          <div class="l-label">Cost per person, per hour<small>Annual salary divided by 2,080 working hours</small></div>
+          <div class="l-val" id="lv-rate">—</div>
+        </div>
+        <div class="l-row">
+          <div class="l-label">Total hours invested<small>Meetings, prep, and all the in-betweens</small></div>
+          <div class="l-val" id="lv-hours">—</div>
+        </div>
+        <div class="l-divider"></div>
+        <div class="l-total">
+          <div class="l-total-label">Wages Spent Talking</div>
+          <div class="l-total-val" id="lv-cost">$—</div>
+        </div>
+        <div class="l-vs" id="l-vs">
+          <div class="l-vs-label">The actual decision is worth</div>
+          <div class="l-vs-val" id="lv-decision">—</div>
+        </div>
+        <div class="l-ratio" id="l-ratio">
+          <div class="l-ratio-eyebrow">For every $1 this decision is worth, you have spent</div>
+          <div class="l-ratio-number" id="lv-ratio">—</div>
+          <div class="l-ratio-sub">in wages, for every $1.00 of decision value</div>
+        </div>
+        <div class="l-waiting" id="l-waiting">
+          <div class="l-waiting-eyebrow">Meanwhile</div>
+          <div class="l-waiting-text">
+            The customer has been waiting <strong id="lv-wait-days"></strong>.
+            <span class="l-waiting-comment" id="lv-wait-comment"></span>
+          </div>
+          <div id="lv-ltv-block" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06);">
+            <div style="font-size:13px;color:var(--grey-md);margin-bottom:6px;">They have told <strong id="lv-told-n" style="color:#fff;"></strong> people.</div>
+            <div style="font-size:13px;color:var(--grey-md);">Potential lifetime value at risk: <strong id="lv-ltv-at-risk" style="color:#E07060;font-family:var(--font-d);font-size:16px;"></strong></div>
+          </div>
+        </div>
+        <div class="l-coaching" id="l-coaching">
+          <div class="l-coach-head">
+            <div class="l-coach-head-title">Coaching Alternative</div>
+            <div class="l-coach-head-q">What if you coached this instead?</div>
+          </div>
+          <div class="l-row">
+            <div class="l-label">People in the session<small>The conversation that addresses the actual problem</small></div>
+            <div class="l-val" id="lv-coach-people">—</div>
+          </div>
+          <div class="l-row" style="border-bottom:none;">
+            <div class="l-label">Session length</div>
+            <div class="l-val" id="lv-coach-hrs">—</div>
+          </div>
+          <div class="l-divider" style="margin-top:0;"></div>
+          <div class="l-coach-total">
+            <div class="l-coach-total-label">Coaching Investment</div>
+            <div class="l-coach-total-val" id="lv-coach-cost">$—</div>
+          </div>
+          <div class="l-roi">
+            <div class="l-roi-eyebrow">You save by coaching instead</div>
+            <div class="l-roi-number" id="lv-roi-number">$—</div>
+            <div class="l-roi-pct" id="lv-roi-pct"></div>
+            <em class="l-roi-q">Return on that investment?</em>
+          </div>
+          <div class="l-recurrence" id="l-recurrence">
+            <div class="l-recur-eyebrow">If this problem recurs</div>
+            <div class="recur-row">
+              <span class="recur-label">Annual cost of keeping the meetings</span>
+              <span class="recur-val" id="lv-recur-meetings">—</span>
+            </div>
+            <div class="recur-row">
+              <span class="recur-label">One coaching session, once</span>
+              <span class="recur-val" id="lv-recur-coaching">—</span>
+            </div>
+            <div class="recur-row">
+              <span class="recur-label" style="color:var(--yellow);font-weight:600;">Annual return on that investment</span>
+              <span class="recur-val yellow" id="lv-recur-roi">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="l-reset">
+          <button class="btn-reset" onclick="reset()">&#8635; Start over</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="verdict-wrap">
+  <div class="verdict-card" id="verdict">
+    <div class="v-eyebrow" id="v-eyebrow"></div>
+    <div class="v-headline" id="v-headline"></div>
+    <div class="v-body" id="v-body"></div>
+  </div>
+</div>
+
+<div class="next-action-wrap" id="next-action-wrap">
+  <div class="next-action-box">
+    <div class="na-label">Next useful action</div>
+    <div class="na-text" id="na-text"></div>
+  </div>
+</div>
+
+<div class="result-section" id="result-section">
+  <div class="result-card">
+    <div class="result-card-inner">
+      <div class="result-drawer-tag">
+        <span class="result-drawer-num">Drawer Item 001</span>
+        <span class="result-drawer-cat">Decide</span>
+        <span class="result-tool-name">Meeting Cost Calculator</span>
+      </div>
+      <div class="result-status" id="rc-status"></div>
+      <div class="result-numbers">
+        <div class="result-stat">
+          <div class="result-stat-val" id="rc-cost">—</div>
+          <div class="result-stat-label">wages spent talking</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-val neutral" id="rc-decision">—</div>
+          <div class="result-stat-label">decision on the table</div>
+        </div>
+        <div class="result-stat">
+          <div class="result-stat-val" id="rc-ratio">—</div>
+          <div class="result-stat-label">spent per $1 of decision value</div>
+        </div>
+      </div>
+      <div class="result-diagnosis">
+        <div class="result-diag-eyebrow">Diagnosis</div>
+        <div class="result-diag-text" id="rc-headline"></div>
+        <div class="result-diag-body" id="rc-body"></div>
+      </div>
+      <div class="result-action">
+        <div class="result-action-label">Next useful action</div>
+        <div class="result-action-text" id="rc-action"></div>
+      </div>
+    </div>
+    <div class="result-footer">
+      <div class="result-footer-brand">
+        <div class="result-footer-icon" aria-hidden="true">
+          <span class="fi1"></span><span class="fi2"></span><span class="fi3"></span>
+        </div>
+        <div class="result-footer-text">The Messy <strong>Drawer</strong></div>
+      </div>
+      <div class="result-footer-url" id="rc-url"></div>
+    </div>
+  </div>
+  <div class="result-actions">
+    <button class="btn-copy" id="btn-copy" onclick="copyResult()">Copy result for LinkedIn</button>
+    <span class="result-hint">Or screenshot the card above.</span>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-icon" aria-hidden="true">
+      <span class="fi1"></span><span class="fi2"></span><span class="fi3"></span>
+    </div>
+    <div class="footer-brand">The Messy <span>Drawer</span></div>
+  </div>
+  <div class="footer-tag">Think clearly. Decide better. Do something useful.</div>
+</footer>
+
+<script>
+const TOOL_URL = 'themessydrawer.com/tools/meeting-cost-calculator';
+const S = { people:0, salary:0, hours:1, decision:0, waiting:0, ltv:0, told:0, coachPeople:0, coachHours:1, recur:0 };
+let lastResult = {};
+const $ = id => document.getElementById(id);
+const AUD = (n, dec=0) => new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',minimumFractionDigits:dec,maximumFractionDigits:dec}).format(n);
+
+$('l-date').textContent = new Date().toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+$('rc-url').textContent = TOOL_URL;
+
+$('hours').addEventListener('input', e => { S.hours = parseFloat(e.target.value); updateHoursDisplay(); calculate(); });
+function updateHoursDisplay() {
+  const h = S.hours, el = $('hours-display');
+  if (h < 1) el.innerHTML = '30 <span>minutes</span>';
+  else if (h === 1) el.innerHTML = '1 <span>hour</span>';
+  else el.innerHTML = `${h} <span>hours</span>`;
+}
+
+document.querySelectorAll('.pre').forEach(btn => {
+  btn.addEventListener('click', () => {
+    S.salary = parseInt(btn.dataset.s);
+    $('salary').value = S.salary;
+    document.querySelectorAll('.pre').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    updateRateHint(); calculate();
+  });
+});
+$('salary').addEventListener('input', e => {
+  S.salary = parseInt(e.target.value) || 0;
+  document.querySelectorAll('.pre').forEach(b => b.classList.toggle('on', parseInt(b.dataset.s) === S.salary));
+  updateRateHint(); calculate();
+});
+function updateRateHint() {
+  $('rate-hint').innerHTML = S.salary > 0 ? `${AUD(S.salary)} &divide; 2,080 hrs = <strong>${AUD(S.salary/2080,2)} per hour</strong>` : '';
+}
+
+document.querySelectorAll('.sesh-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    S.coachHours = parseFloat(btn.dataset.h);
+    document.querySelectorAll('.sesh-btn').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on'); calculate();
+  });
+});
+
+[['people','people'],['decision','decision'],['waiting','waiting'],['ltv','ltv'],
+ ['told','told'],['coach-people','coachPeople'],['recur','recur']].forEach(([id,key]) => {
+  const el = $(id);
+  if (el) el.addEventListener('input', e => { S[key] = parseFloat(e.target.value) || 0; calculate(); });
+});
+
+function calculate() {
+  const { people, salary, hours, decision, waiting, ltv, told, coachPeople, coachHours, recur } = S;
+  const hasRoom = people > 0 && salary > 0;
+  const hourly = salary / 2080;
+  const meetingCost = people * hourly * hours;
+  const ratio = (decision > 0 && hasRoom) ? meetingCost / decision : null;
+
+  if (!hasRoom) {
+    ['l-empty','verdict','next-action-wrap','result-section'].forEach(id => {
+      const el = $(id); if (el) el.style.display = id === 'l-empty' ? 'block' : 'none';
+    });
+    $('l-content').style.display = 'none';
+    $('per-hour-pill').style.display = 'none';
+    return;
+  }
+
+  $('l-empty').style.display = 'none';
+  $('l-content').style.display = 'block';
+  $('lv-people').textContent = people;
+  $('lv-rate').textContent = AUD(hourly, 2);
+  $('lv-hours').textContent = hours < 1 ? '30 min' : `${hours} hrs`;
+  $('lv-cost').textContent = AUD(meetingCost);
+
+  const perHour = people * hourly;
+  $('per-hour-pill').style.display = 'block';
+  $('per-hour-val').textContent = `${AUD(perHour)} (${AUD(perHour/60,2)}/min)`;
+
+  if (decision > 0) {
+    $('l-vs').style.display = 'flex'; $('l-ratio').style.display = 'block';
+    $('lv-decision').textContent = AUD(decision);
+    $('lv-ratio').textContent = `$${ratio.toFixed(2)}`;
+  } else { $('l-vs').style.display = 'none'; $('l-ratio').style.display = 'none'; }
+
+  if (waiting > 0) {
+    $('l-waiting').style.display = 'block';
+    $('lv-wait-days').textContent = `${waiting} day${waiting !== 1 ? 's' : ''}`;
+    $('lv-wait-comment').textContent = waitComment(waiting);
+    if (ltv > 0 || told > 0) {
+      $('lv-ltv-block').style.display = 'block';
+      $('lv-told-n').textContent = told > 0 ? told : '—';
+      $('lv-ltv-at-risk').textContent = ltv > 0 ? AUD(ltv * (1 + (told||0))) : '—';
+    } else { $('lv-ltv-block').style.display = 'none'; }
+  } else { $('l-waiting').style.display = 'none'; }
+
+  let coachSaving = null;
+  if (coachPeople > 0) {
+    const coachCost = coachPeople * hourly * coachHours;
+    coachSaving = meetingCost - coachCost;
+    const seshLabel = {0.5:'30 min',1:'60 min',1.5:'90 min',2:'2 hrs'}[coachHours] || `${coachHours} hrs`;
+    $('l-coaching').style.display = 'block';
+    $('lv-coach-people').textContent = coachPeople;
+    $('lv-coach-hrs').textContent = seshLabel;
+    $('lv-coach-cost').textContent = AUD(coachCost);
+    if (coachSaving > 0) {
+      $('lv-roi-number').textContent = AUD(coachSaving);
+      $('lv-roi-pct').textContent = `${Math.round((coachSaving/coachCost)*100)}% return on the coaching investment`;
+    } else {
+      $('lv-roi-number').textContent = AUD(Math.abs(coachSaving));
+      $('lv-roi-pct').textContent = 'Coaching costs more than this single meeting — but check what recurrence does below.';
+    }
+    if (recur > 0) {
+      $('l-recurrence').style.display = 'block';
+      const annualMeetings = meetingCost * recur * 12;
+      $('lv-recur-meetings').textContent = AUD(annualMeetings);
+      $('lv-recur-coaching').textContent = AUD(coachCost);
+      $('lv-recur-roi').textContent = AUD(annualMeetings - coachCost);
+    } else { $('l-recurrence').style.display = 'none'; }
+  } else { $('l-coaching').style.display = 'none'; }
+
+  const verdictData = showVerdict(ratio, meetingCost, decision, coachSaving);
+  const actionText = getNextAction(ratio, decision);
+  $('na-text').textContent = actionText;
+  $('next-action-wrap').style.display = 'block';
+  updateResultCard(meetingCost, decision, ratio, verdictData, actionText);
+  lastResult = { meetingCost, decision, ratio, verdictData, people, hours, salary, actionText };
+  $('result-section').style.display = 'block';
+}
+
+function waitComment(days) {
+  if (days <= 2)  return 'Still fresh. But the clock is already ticking.';
+  if (days <= 5)  return 'A week is long enough to start wondering if you actually want their business.';
+  if (days <= 14) return 'Two weeks. They have probably started looking at alternatives.';
+  if (days <= 30) return 'A month on hold. You may have already lost them. They just have not told you yet.';
+  return 'At this point, the wait is the decision. And you made it by not deciding.';
+}
+
+function getNextAction(ratio, decision) {
+  if (!decision || decision === 0) return 'Name one person who has authority to make this decision. Send them the number you just ran. Ask for a call this week.';
+  if (ratio < 0.10) return 'The numbers are proportionate. Set a decision deadline before the end of the week and stick to it.';
+  if (ratio < 0.50) return 'Stop scheduling. The next meeting should be the decision meeting. Name the owner and the date now.';
+  if (ratio < 1.00) return 'The saving is already half gone in wages. Cancel the next meeting and replace it with a single named decision owner and a deadline by end of day.';
+  if (ratio < 2.00) return 'Make the call. Send the decision in writing to everyone who has been in the room. Do it before the next meeting gets booked.';
+  return 'This is no longer a cost problem. Find the person who is blocking the decision and have the real conversation. The meeting is not the problem.';
+}
+
+function showVerdict(ratio, cost, decision, coachSaving) {
+  const el = $('verdict');
+  el.style.display = 'block'; el.className = 'verdict-card';
+  const coachLine = (coachSaving !== null && coachSaving > 0) ? ` One coaching session instead would have saved ${AUD(coachSaving)}.` : '';
+  let cls, eye, head, body;
+  if (!decision) {
+    cls='v-amber'; eye='SO FAR'; head=`This conversation has cost ${AUD(cost)}.`; body='Enter the decision value to see if the room is worth it.';
+  } else if (ratio < 0.10) {
+    cls='v-green'; eye='PROPORTIONATE'; head='Still in the green.';
+    body=`The conversation has cost ${AUD(cost)} — a fraction of the ${AUD(decision)} decision. Wrap it up and move on.${coachLine}`;
+  } else if (ratio < 0.50) {
+    cls='v-green'; eye='VIABLE — BUT CLOSING IN'; head='You are still ahead. Do not push your luck.';
+    body=`The conversation has cost ${AUD(cost)} against a ${AUD(decision)} decision. Every additional hour narrows your margin.${coachLine}`;
+  } else if (ratio < 1.00) {
+    cls='v-amber'; eye='THE ROOM IS EATING THE SAVING'; head='Stop asking if you can afford to do it.';
+    body=`You have spent ${AUD(cost)} in wages talking about a ${AUD(decision)} decision. The saving is already half gone — and it has not left the room yet.${coachLine}`;
+  } else if (ratio < 2.00) {
+    cls='v-red'; eye='STOP'; head='The conversation already cost more than the decision.';
+    body=`You have spent ${AUD(cost)} in wages to decide on a ${AUD(decision)} call. The money was spent the moment you booked the second meeting. Make the call.${coachLine}`;
+  } else if (ratio < 5.00) {
+    cls='v-red'; eye='THIS IS NOW A PERFORMANCE ISSUE'; head=`You have spent ${AUD(cost)} avoiding a ${AUD(decision)} decision.`;
+    body=`That is not caution. That is avoidance. Own the risk, make the call, and move.${coachLine}`;
+  } else {
+    cls='v-dark'; eye='SOMETHING ELSE IS GOING ON'; head='The decision cost less than the meeting. By a long way.';
+    body=`At ${ratio.toFixed(0)}x the decision value spent in wages, this is no longer a financial question. It is a question of authority, trust, or risk appetite. Fix the real problem first.${coachLine}`;
+  }
+  el.classList.add(cls);
+  $('v-eyebrow').textContent = eye; $('v-headline').textContent = head; $('v-body').textContent = body;
+  return { cls, eye, head, body };
+}
+
+function updateResultCard(cost, decision, ratio, vd, actionText) {
+  const statusMap = { 'v-green':'s-green','v-amber':'s-amber','v-red':'s-red','v-dark':'s-dark' };
+  const el = $('rc-status');
+  el.className = 'result-status ' + (statusMap[vd.cls] || 's-amber');
+  el.textContent = vd.eye;
+  $('rc-cost').textContent = AUD(cost);
+  $('rc-decision').textContent = decision > 0 ? AUD(decision) : 'not entered';
+  $('rc-ratio').textContent = ratio ? `$${ratio.toFixed(2)}` : '—';
+  $('rc-headline').textContent = vd.head;
+  $('rc-body').textContent = vd.body;
+  $('rc-action').textContent = actionText;
+}
+
+function copyResult() {
+  const { meetingCost, decision, ratio, verdictData: vd, people, hours, actionText } = lastResult;
+  const ratioLine = ratio ? `\nRatio: $${ratio.toFixed(2)} spent in wages for every $1 of decision value.` : '';
+  const decisionLine = decision > 0 ? `\nDecision on the table: ${AUD(decision)}` : '';
+  const text = `I ran the Meeting Cost Calculator from The Messy Drawer.\n\n${people} people. ${hours < 1 ? '30 min' : hours + ' hours'}. ${AUD(meetingCost)} in wages.${decisionLine}${ratioLine}\n\n${vd ? vd.head : ''}\n\nNext action: ${actionText || ''}\n\nRun yours: ${TOOL_URL}`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = $('btn-copy');
+    btn.textContent = 'Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy result for LinkedIn'; btn.classList.remove('copied'); }, 2500);
+  }).catch(() => { prompt('Copy this:', text); });
+}
+
+function reset() {
+  Object.assign(S, {people:0,salary:0,hours:1,decision:0,waiting:0,ltv:0,told:0,coachPeople:0,coachHours:1,recur:0});
+  ['people','salary','decision','waiting','ltv','told','coach-people','recur'].forEach(id => { const el=$(id); if(el) el.value=''; });
+  $('hours').value = 1;
+  document.querySelectorAll('.pre').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.sesh-btn').forEach(b => { b.classList.remove('on'); if(b.dataset.h==='1') b.classList.add('on'); });
+  $('rate-hint').innerHTML = '';
+  updateHoursDisplay();
+  $('l-empty').style.display = 'block';
+  $('l-content').style.display = 'none';
+  $('per-hour-pill').style.display = 'none';
+  $('verdict').style.display = 'none';
+  $('next-action-wrap').style.display = 'none';
+  $('result-section').style.display = 'none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+updateHoursDisplay();
+</script>
+</body>
+</html>
